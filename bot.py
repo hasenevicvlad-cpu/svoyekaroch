@@ -23,9 +23,7 @@ from telegram.ext import (
 TOKEN = os.getenv("BOT_TOKEN")
 OWNER_CHAT_ID_STR = os.getenv("OWNER_CHAT_ID", "0")
 MINI_APP_URL = os.getenv(
-    MINI_APP_URL = os.getenv(
     "MINI_APP_URL", "https://hasenevicvlad-cpu.github.io/svoyekaroch/?v=3"
-)
 )
 
 # ====================================================================
@@ -121,8 +119,7 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 def main():
     app = Application.builder().token(TOKEN).build()
 
-    # ❗️ Отладочный хендлер (group=-1), чтобы видеть ВСЕ апдейты в логах.
-    # Уберите его, когда всё заработает, если не нужен.
+    # Отладочный хендлер (group=-1), чтобы видеть ВСЕ апдейты в логах.
     async def debug_all(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logger.info("DEBUG RAW UPDATE: %s", update.to_dict())
 
@@ -136,8 +133,11 @@ def main():
     )
 
     logger.info("Бот запущен...")
-    app.run_polling(allowed_updates=Update.ALL_TYPES)
+    # drop_pending_updates=True помогает избежать конфликтов при перезапуске
+    app.run_polling(allowed_updates=Update.ALL_TYPES, drop_pending_updates=True)
 
 
+if __name__ == "__main__":
+    main()
 if __name__ == "__main__":
     main()
