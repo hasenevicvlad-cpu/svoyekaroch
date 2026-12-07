@@ -336,6 +336,7 @@
       showToast('Очищено');
     });
 
+    // 👇 ИЗМЕНЕННЫЙ ОБРАБОТЧИК С ДИАГНОСТИКОЙ 👇
     document.getElementById('sendBtn').addEventListener('click', () => {
       const categories = Array.from(selected);
       const text = wishes.value.trim();
@@ -354,13 +355,19 @@
         date: new Date().toLocaleString('ru-RU')
       };
 
-      // Send data to bot
-      tg.sendData(JSON.stringify(payload));
-      tg.HapticFeedback.notificationOccurred('success');
-      showToast('Отправлено! 💕');
-      
-      // Close after short delay
-      setTimeout(() => tg.close(), 800);
+      // ДИАГНОСТИКА: Проверяем, открыто ли приложение внутри Telegram
+      if (!tg.initData) {
+        tg.showAlert('❌ ОШИБКА: Приложение открыто не через Telegram!\nДанные не уйдут в бот.\n\nОткройте бота и нажмите на inline-кнопку под сообщением /start.');
+        return;
+      }
+
+      try {
+        tg.sendData(JSON.stringify(payload));
+        tg.HapticFeedback.notificationOccurred('success');
+        tg.showAlert('✅ sendData сработал! Данные улетели в Telegram.\n\nPayload: ' + JSON.stringify(payload).slice(0, 100) + '...');
+      } catch (e) {
+        tg.showAlert('❌ ОШИБКА sendData: ' + e.message);
+      }
     });
 
     // MainButton as alternative
