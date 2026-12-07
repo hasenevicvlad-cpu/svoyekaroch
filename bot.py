@@ -23,7 +23,7 @@ from telegram.ext import (
 TOKEN = os.getenv("BOT_TOKEN")
 OWNER_CHAT_ID_STR = os.getenv("OWNER_CHAT_ID", "0")
 MINI_APP_URL = os.getenv(
-    "MINI_APP_URL", "https://hasenevicvlad-cpu.github.io/svoyekaroch/?v=2"
+    MINI_APP_URL = "https://hasenevicvlad-cpu.github.io/svoyekaroch/test.html"
 )
 
 # ====================================================================
