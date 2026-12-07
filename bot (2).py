@@ -18,13 +18,24 @@ from telegram.ext import Application, CommandHandler, MessageHandler, filters, C
 
 # ============ НАСТРОЙКИ (берутся из переменных окружения) ============
 TOKEN = os.getenv("BOT_TOKEN")
-OWNER_CHAT_ID = int(os.getenv("OWNER_CHAT_ID", "0"))
+OWNER_CHAT_ID_STR = os.getenv("OWNER_CHAT_ID", "0")
 MINI_APP_URL = os.getenv("MINI_APP_URL", "https://hasenevicvlad-cpu.github.io/svoyekaroch/")
 # ====================================================================
 
+print("=== Запуск бота ===")
+print(f"BOT_TOKEN найден: {'Да' if TOKEN else 'НЕТ!'}")
+print(f"OWNER_CHAT_ID: {OWNER_CHAT_ID_STR}")
+print(f"MINI_APP_URL: {MINI_APP_URL}")
+
 if not TOKEN:
-    raise ValueError("Не указан BOT_TOKEN в переменных окружения!")
-if not OWNER_CHAT_ID:
+    raise ValueError("Не указан BOT_TOKEN в переменных окружения! Добавь его в Railway → Variables")
+
+try:
+    OWNER_CHAT_ID = int(OWNER_CHAT_ID_STR)
+except ValueError:
+    raise ValueError(f"OWNER_CHAT_ID должен быть числом, сейчас: {OWNER_CHAT_ID_STR}")
+
+if OWNER_CHAT_ID == 0:
     raise ValueError("Не указан OWNER_CHAT_ID в переменных окружения!")
 
 
