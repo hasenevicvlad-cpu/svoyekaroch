@@ -13,7 +13,7 @@
 import json
 import logging
 import os
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
+from telegram import Update, KeyboardButton, ReplyKeyboardMarkup, WebAppInfo, ReplyKeyboardRemove
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 
 # ============ НАСТРОЙКИ (берутся из переменных окружения) ============
@@ -46,7 +46,7 @@ logger = logging.getLogger(__name__)
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Команда /start — открывает мини-приложение"""
     keyboard = [
-        [InlineKeyboardButton(
+        [KeyboardButton(
             text="✍️ Написать пожелания",
             web_app=WebAppInfo(url=MINI_APP_URL)
         )]
@@ -55,7 +55,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Привет! 💝\n\n"
         "Нажми кнопку ниже и расскажи, что тебе хочется в подарок.\n"
         "Можно выбрать категории и написать всё, что угодно.",
-        reply_markup=InlineKeyboardMarkup(keyboard)
+        reply_markup=ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
     )
 
 
@@ -92,10 +92,11 @@ async def web_app_data(update: Update, context: ContextTypes.DEFAULT_TYPE):
         parse_mode="Markdown"
     )
 
-    # Подтверждение девушке
+    # Подтверждение девушке + убираем клавиатуру
     await update.message.reply_text(
         "Спасибо! 💕 Твои пожелания отправлены.\n"
-        "Скоро что-нибудь появится 😉"
+        "Скоро что-нибудь появится 😉",
+        reply_markup=ReplyKeyboardRemove()
     )
 
 
@@ -118,4 +119,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
