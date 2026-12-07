@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Мои желания 💝</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #fff5f7);
+      --text: var(--tg-theme-text-color, #1a1a1a);
+      --hint: var(--tg-theme-hint-color, #8e8e93);
+      --button: var(--tg-theme-button-color, #ff6b9d);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+      --secondary: var(--tg-theme-secondary-bg-color, #fff0f3);
+      --accent: #ff6b9d;
+      --accent-soft: #ffe4ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 120px;
+      line-height: 1.45;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-top: 8px;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--hint);
+      font-size: 0.95rem;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--hint);
+      margin: 20px 0 12px;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cat {
+      background: var(--secondary);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .cat.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #c2185b;
+    }
+
+    .cat span {
+      display: block;
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    .wishes-area {
+      margin-top: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      border: 2px solid var(--secondary);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: var(--secondary);
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea::placeholder {
+      color: var(--hint);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--hint);
+      margin-top: 8px;
+    }
+
+    .examples {
+      margin-top: 16px;
+      background: var(--secondary);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .examples-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--hint);
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      display: inline-block;
+      background: white;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      margin: 4px 4px 0 0;
+      cursor: pointer;
+      border: 1px solid #f0d0d8;
+      transition: background 0.15s;
+    }
+
+    .chip:active {
+      background: var(--accent-soft);
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px 24px;
+      background: linear-gradient(to top, var(--bg) 70%, transparent);
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--button);
+      color: var(--button-text);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--text);
+      flex: 0.4;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .name-input {
+      width: 100%;
+      border: 2px solid var(--secondary);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      background: var(--secondary);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>💝 Мои желания</h1>
+    <p>Выбери категории и напиши, что тебе хочется</p>
+  </div>
+
+  <div class="section-title">Как тебя зовут? (необязательно)</div>
+  <input type="text" class="name-input" id="name" placeholder="Твоё имя..." maxlength="40" />
+
+  <div class="section-title">Категории (можно несколько)</div>
+  <div class="categories" id="categories">
+    <div class="cat" data-cat="Украшения"><span>💎</span>Украшения</div>
+    <div class="cat" data-cat="Одежда и обувь"><span>👗</span>Одежда</div>
+    <div class="cat" data-cat="Косметика и уход"><span>💄</span>Косметика</div>
+    <div class="cat" data-cat="Парфюм"><span>🌸</span>Парфюм</div>
+    <div class="cat" data-cat="Путешествия и впечатления"><span>✈️</span>Путешествия</div>
+    <div class="cat" data-cat="Еда и рестораны"><span>🍰</span>Еда</div>
+    <div class="cat" data-cat="Техника и гаджеты"><span>📱</span>Техника</div>
+    <div class="cat" data-cat="Книги и хобби"><span>📚</span>Книги/Хобби</div>
+    <div class="cat" data-cat="Дом и уют"><span>🏠</span>Дом</div>
+    <div class="cat" data-cat="Спорт и здоровье"><span>🧘</span>Спорт</div>
+    <div class="cat" data-cat="Цветы"><span>💐</span>Цветы</div>
+    <div class="cat" data-cat="Другое"><span>✨</span>Другое</div>
+  </div>
+
+  <div class="section-title">Конкретные пожелания</div>
+  <div class="wishes-area">
+    <textarea id="wishes" placeholder="Напиши всё, что хочешь...&#10;&#10;Например:&#10;• Серьги с жемчугом&#10;• Поход в спа&#10;• Кроссовки Nike Air&#10;• Букет пионов"></textarea>
+    <p class="hint">Можно писать свободно — ссылки, размеры, цвета, «что угодно из этой категории» и т.д.</p>
+  </div>
+
+  <div class="examples">
+    <div class="examples-title">Быстрые подсказки (нажми, чтобы добавить):</div>
+    <span class="chip" data-text="Что-нибудь из украшений 💎">Украшения</span>
+    <span class="chip" data-text="Поход в хороший ресторан 🍝">Ресторан</span>
+    <span class="chip" data-text="Цветы (пионы / розы) 💐">Цветы</span>
+    <span class="chip" data-text="Спа / массаж 💆‍♀️">Спа</span>
+    <span class="chip" data-text="Новый парфюм 🌸">Парфюм</span>
+    <span class="chip" data-text="Что-то для дома 🏠">Для дома</span>
+    <span class="chip" data-text="Книга / подарочный сертификат 📖">Книга</span>
+  </div>
+
+  <div class="footer">
+    <button class="btn btn-secondary" id="clearBtn">Очистить</button>
+    <button class="btn btn-primary" id="sendBtn">Отправить 💌</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor('#fff5f7');
+    tg.setBackgroundColor('#fff5f7');
+
+    // Theme adaptation
+    if (tg.colorScheme === 'dark') {
+      document.documentElement.style.setProperty('--bg', tg.themeParams.bg_color || '#1c1c1e');
+      document.documentElement.style.setProperty('--text', tg.themeParams.text_color || '#ffffff');
+      document.documentElement.style.setProperty('--hint', tg.themeParams.hint_color || '#8e8e93');
+      document.documentElement.style.setProperty('--secondary', tg.themeParams.secondary_bg_color || '#2c2c2e');
+      document.documentElement.style.setProperty('--accent-soft', '#3a2a30');
+    }
+
+    const selected = new Set();
+    const cats = document.querySelectorAll('.cat');
+    const wishes = document.getElementById('wishes');
+    const nameInput = document.getElementById('name');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    cats.forEach(el => {
+      el.addEventListener('click', () => {
+        const cat = el.dataset.cat;
+        if (selected.has(cat)) {
+          selected.delete(cat);
+          el.classList.remove('selected');
+        } else {
+          selected.add(cat);
+          el.classList.add('selected');
+        }
+        tg.HapticFeedback.selectionChanged();
+      });
+    });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const text = chip.dataset.text;
+        const current = wishes.value.trim();
+        wishes.value = current ? current + '\n• ' + text : '• ' + text;
+        tg.HapticFeedback.impactOccurred('light');
+      });
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      selected.clear();
+      cats.forEach(c => c.classList.remove('selected'));
+      wishes.value = '';
+      nameInput.value = '';
+      tg.HapticFeedback.impactOccurred('medium');
+      showToast('Очищено');
+    });
+
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const categories = Array.from(selected);
+      const text = wishes.value.trim();
+      const name = nameInput.value.trim();
+
+      if (categories.length === 0 && !text) {
+        showToast('Выбери хотя бы категорию или напиши пожелание');
+        tg.HapticFeedback.notificationOccurred('error');
+        return;
+      }
+
+      const payload = {
+        name: name || null,
+        categories: categories,
+        wishes: text,
+        date: new Date().toLocaleString('ru-RU')
+      };
+
+      // Send data to bot
+      tg.sendData(JSON.stringify(payload));
+      tg.HapticFeedback.notificationOccurred('success');
+      showToast('Отправлено! 💕');
+      
+      // Close after short delay
+      setTimeout(() => tg.close(), 800);
+    });
+
+    // MainButton as alternative
+    tg.MainButton.setText('Отправить пожелания 💌');
+    tg.MainButton.onClick(() => document.getElementById('sendBtn').click());
+    tg.MainButton.show();
+  </script>
+</body>
+</html>
