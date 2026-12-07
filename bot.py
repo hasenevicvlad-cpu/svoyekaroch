@@ -26,6 +26,7 @@ MINI_APP_URL = os.getenv(
     MINI_APP_URL = os.getenv(
     "MINI_APP_URL", "https://hasenevicvlad-cpu.github.io/svoyekaroch/?v=3"
 )
+)
 
 # ====================================================================
 
