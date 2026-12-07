@@ -108,7 +108,16 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 def main():
     app = Application.builder().token(TOKEN).build()
+import logging
+logger = logging.getLogger(__name__)
 
+async def debug_all(update, context):
+    logger.info("RAW UPDATE: %s", update.to_dict())
+
+# group=-1 гарантирует, что этот хендлер сработает РАНЬШЕ всех остальных
+application.add_handler(
+    MessageHandler(filters.ALL, debug_all), group=-1
+)
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_cmd))
     app.add_handler(MessageHandler(filters.StatusUpdate.WEB_APP_DATA, web_app_data))
