@@ -7,7 +7,6 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      /* Задаем черный фон по умолчанию, если тема не подгрузилась */
       --bg: var(--tg-theme-bg-color, #000000);
       --text: var(--tg-theme-text-color, #ffffff);
       --hint: var(--tg-theme-hint-color, #8e8e93);
@@ -18,216 +17,98 @@
       --accent-soft: #3a2a30;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px 16px 120px;
-      line-height: 1.45;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 16px 120px; line-height: 1.45;
     }
 
-    .header {
-      text-align: center;
-      margin-bottom: 24px;
-      padding-top: 8px;
-    }
+    .header { text-align: center; margin-bottom: 24px; padding-top: 8px; }
+    .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+    .header p { color: var(--hint); font-size: 0.95rem; }
 
-    .header h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
+    .section-title { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--hint); margin: 20px 0 12px; }
 
-    .header p {
-      color: var(--hint);
-      font-size: 0.95rem;
-    }
-
-    .section-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--hint);
-      margin: 20px 0 12px;
-    }
-
-    .categories {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
+    .categories { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .cat {
-      background: var(--secondary);
-      border: 2px solid transparent;
-      border-radius: 16px;
-      padding: 14px 12px;
-      text-align: center;
-      font-size: 0.95rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      user-select: none;
+      background: var(--secondary); border: 2px solid transparent; border-radius: 16px; padding: 14px 12px;
+      text-align: center; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; user-select: none;
+      position: relative;
     }
-
-    .cat.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--text);
+    .cat.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .cat span { display: block; font-size: 1.4rem; margin-bottom: 4px; }
+    
+    /* Индикатор выбранных подкатегорий */
+    .cat-badge {
+      position: absolute; top: -5px; right: -5px; background: var(--accent); color: white;
+      font-size: 0.7rem; font-weight: bold; width: 20px; height: 20px; border-radius: 50%;
+      display: none; align-items: center; justify-content: center;
     }
+    .cat.has-subs .cat-badge { display: flex; }
 
-    .cat span {
-      display: block;
-      font-size: 1.4rem;
-      margin-bottom: 4px;
-    }
-
-    .wishes-area {
-      margin-top: 8px;
-    }
-
+    .wishes-area { margin-top: 8px; }
     textarea {
-      width: 100%;
-      min-height: 140px;
-      border: 2px solid var(--secondary);
-      border-radius: 16px;
-      padding: 14px 16px;
-      font-size: 1rem;
-      font-family: inherit;
-      background: var(--secondary);
-      color: var(--text);
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.2s;
+      width: 100%; min-height: 140px; border: 2px solid var(--secondary); border-radius: 16px; padding: 14px 16px;
+      font-size: 1rem; font-family: inherit; background: var(--secondary); color: var(--text); resize: vertical; outline: none; transition: border-color 0.2s;
     }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--hint); }
+    .hint { font-size: 0.8rem; color: var(--hint); margin-top: 8px; }
 
-    textarea:focus {
-      border-color: var(--accent);
-    }
-
-    textarea::placeholder {
-      color: var(--hint);
-    }
-
-    .hint {
-      font-size: 0.8rem;
-      color: var(--hint);
-      margin-top: 8px;
-    }
-
-    .examples {
-      margin-top: 16px;
-      background: var(--secondary);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-
-    .examples-title {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--hint);
-      margin-bottom: 8px;
-    }
-
-    /* 👇 ИСПРАВЛЕНЫ ЧИПСЫ (БЫСТРЫЕ ПОДСКАЗКИ) 👇 */
+    .examples { margin-top: 16px; background: var(--secondary); border-radius: 14px; padding: 12px 14px; }
+    .examples-title { font-size: 0.8rem; font-weight: 600; color: var(--hint); margin-bottom: 8px; }
     .chip {
-      display: inline-block;
-      background: #2c2c2e; /* Темно-серый фон */
-      color: #ffffff; /* Белый текст */
-      border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      margin: 4px 4px 0 0;
-      cursor: pointer;
-      border: 1px solid #444;
-      transition: background 0.15s;
+      display: inline-block; background: #2c2c2e; color: #ffffff; border-radius: 20px; padding: 6px 12px;
+      font-size: 0.85rem; margin: 4px 4px 0 0; cursor: pointer; border: 1px solid #444; transition: background 0.15s;
     }
-
-    .chip:active {
-      background: var(--accent-soft);
-    }
+    .chip:active { background: var(--accent-soft); }
 
     .footer {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 12px 16px 24px;
-      background: linear-gradient(to top, var(--bg) 70%, transparent);
-      display: flex;
-      gap: 10px;
+      position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px 24px;
+      background: linear-gradient(to top, var(--bg) 70%, transparent); display: flex; gap: 10px; z-index: 10;
     }
-
-    .btn {
-      flex: 1;
-      border: none;
-      border-radius: 14px;
-      padding: 16px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s, opacity 0.15s;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background: var(--button);
-      color: var(--button-text);
-    }
-
-    .btn-secondary {
-      background: var(--secondary);
-      color: var(--text);
-      flex: 0.4;
-    }
+    .btn { flex: 1; border: none; border-radius: 14px; padding: 16px; font-size: 1.05rem; font-weight: 600; cursor: pointer; transition: transform 0.15s, opacity 0.15s; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--button); color: var(--button-text); }
+    .btn-secondary { background: var(--secondary); color: var(--text); flex: 0.4; }
 
     .toast {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #333;
-      color: white;
-      padding: 10px 20px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      opacity: 0;
-      transition: opacity 0.3s;
-      z-index: 100;
-      pointer-events: none;
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white;
+      padding: 10px 20px; border-radius: 12px; font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; z-index: 100; pointer-events: none;
     }
-
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
 
     .name-input {
-      width: 100%;
-      border: 2px solid var(--secondary);
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 1rem;
-      background: var(--secondary);
-      color: var(--text);
-      outline: none;
-      margin-bottom: 8px;
+      width: 100%; border: 2px solid var(--secondary); border-radius: 14px; padding: 12px 16px; font-size: 1rem;
+      background: var(--secondary); color: var(--text); outline: none; margin-bottom: 8px;
     }
+    .name-input:focus { border-color: var(--accent); }
 
-    .name-input:focus {
-      border-color: var(--accent);
+    /* 👇 СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА ПОДКАТЕГОРИЙ 👇 */
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7); z-index: 1000; align-items: flex-end; justify-content: center;
     }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: var(--secondary); width: 100%; max-height: 85vh; border-radius: 24px 24px 0 0;
+      padding: 20px 20px 30px; display: flex; flex-direction: column; animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-title { font-size: 1.2rem; font-weight: 700; color: var(--text); }
+    .modal-close { background: none; border: none; color: var(--hint); font-size: 1.5rem; cursor: pointer; padding: 0 5px; }
+    
+    .sub-grid { display: flex; flex-wrap: wrap; gap: 8px; overflow-y: auto; padding-bottom: 20px; }
+    .sub-item {
+      background: #2c2c2e; border: 1px solid #444; color: var(--text); padding: 10px 14px;
+      border-radius: 12px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+    }
+    .sub-item.selected { background: var(--accent); color: white; border-color: var(--accent); }
+    
+    .modal-footer { margin-top: auto; padding-top: 15px; }
   </style>
 </head>
 <body>
@@ -239,26 +120,15 @@
   <div class="section-title">Как тебя зовут? (необязательно)</div>
   <input type="text" class="name-input" id="name" placeholder="Твоё имя..." maxlength="40" />
 
-  <div class="section-title">Категории (можно несколько)</div>
+  <div class="section-title">Категории (нажми, чтобы уточнить)</div>
   <div class="categories" id="categories">
-    <div class="cat" data-cat="Украшения"><span>💎</span>Украшения</div>
-    <div class="cat" data-cat="Одежда и обувь"><span>👗</span>Одежда</div>
-    <div class="cat" data-cat="Косметика и уход"><span>💄</span>Косметика</div>
-    <div class="cat" data-cat="Парфюм"><span>🌸</span>Парфюм</div>
-    <div class="cat" data-cat="Путешествия и впечатления"><span>✈️</span>Путешествия</div>
-    <div class="cat" data-cat="Еда и рестораны"><span>🍰</span>Еда</div>
-    <div class="cat" data-cat="Техника и гаджеты"><span>📱</span>Техника</div>
-    <div class="cat" data-cat="Книги и хобби"><span>📚</span>Книги/Хобби</div>
-    <div class="cat" data-cat="Дом и уют"><span>🏠</span>Дом</div>
-    <div class="cat" data-cat="Спорт и здоровье"><span>🧘</span>Спорт</div>
-    <div class="cat" data-cat="Цветы"><span>💐</span>Цветы</div>
-    <div class="cat" data-cat="Другое"><span>✨</span>Другое</div>
+    <!-- Кнопки генерируются через JS для удобства -->
   </div>
 
   <div class="section-title">Конкретные пожелания</div>
   <div class="wishes-area">
-    <textarea id="wishes" placeholder="Напиши всё, что хочешь...&#10;&#10;Например:&#10;• Серьги с жемчугом&#10;• Поход в спа&#10;• Кроссовки Nike Air&#10;• Букет пионов"></textarea>
-    <p class="hint">Можно писать свободно — ссылки, размеры, цвета, «что угодно из этой категории» и т.д.</p>
+    <textarea id="wishes" placeholder="Напиши всё, что хочешь...&#10;&#10;Например:&#10;• Серьги с жемчугом&#10;• Поход в спа&#10;• Кроссовки Nike Air"></textarea>
+    <p class="hint">Можно писать свободно — ссылки, размеры, цвета и т.д.</p>
   </div>
 
   <div class="examples">
@@ -267,9 +137,6 @@
     <span class="chip" data-text="Поход в хороший ресторан 🍝">Ресторан</span>
     <span class="chip" data-text="Цветы (пионы / розы) 💐">Цветы</span>
     <span class="chip" data-text="Спа / массаж 💆‍♀️">Спа</span>
-    <span class="chip" data-text="Новый парфюм 🌸">Парфюм</span>
-    <span class="chip" data-text="Что-то для дома 🏠">Для дома</span>
-    <span class="chip" data-text="Книга / подарочный сертификат 📖">Книга</span>
   </div>
 
   <div class="footer">
@@ -279,30 +146,77 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ПОДКАТЕГОРИЙ -->
+  <div class="modal" id="subModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Категория</div>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="sub-grid" id="modalOptions">
+        <!-- Опции генерируются JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="modalDone" style="width: 100%;">Готово</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
-    
-    // 👇 ДЕЛАЕМ ВЕРХНЮЮ И НИЖНЮЮ ПАНЕЛИ ЧЕРНЫМИ 👇
     tg.setHeaderColor('#000000'); 
     tg.setBackgroundColor('#000000');
 
-    // Принудительно включаем темную тему (черный фон)
     document.documentElement.style.setProperty('--bg', '#000000');
     document.documentElement.style.setProperty('--text', '#ffffff');
     document.documentElement.style.setProperty('--secondary', '#1c1c1e');
-    
-    // Если у пользователя светлая тема в телеге, все равно делаем темные элементы
-    if (tg.colorScheme === 'light') {
-       document.documentElement.style.setProperty('--button', '#ff6b9d');
-    }
 
-    const selected = new Set();
-    const cats = document.querySelectorAll('.cat');
+    // 👇 БАЗА ДАННЫХ ПОДКАТЕГОРИЙ 👇
+    const subCategories = {
+      "Украшения": ["Серьги", "Кольца", "Браслеты", "Цепочки", "Подвески", "Золото", "Серебро", "Жемчуг", "Камни"],
+      "Одежда и обувь": ["Верхняя одежда", "Платья", "Джинсы", "Футболки", "Обувь", "Спортивная одежда", "Аксессуары"],
+      "Косметика и уход": ["Уход за лицом", "Уход за телом", "Макияж", "Уход за волосами", "Наборы"],
+      "Парфюм": ["Цветочные", "Древесные", "Цитрусовые", "Восточные", "Свежие"],
+      "Путешествия и впечатления": ["Отели", "Билеты", "Экскурсии", "Спа", "Активный отдых", "Сертификат"],
+      "Еда и рестораны": ["Рестораны", "Кафе", "Сладости", "Доставка", "Сертификаты"],
+      "Техника и гаджеты": ["Смартфоны", "Наушники", "Ноутбуки", "Умный дом", "Аксессуары"],
+      "Книги и хобби": ["Художественная", "Нон-фикшн", "Настольные игры", "Творчество", "Наборы"],
+      "Дом и уют": ["Декор", "Текстиль", "Посуда", "Ароматы для дома", "Растения"],
+      "Спорт и здоровье": ["Фитнес", "Йога", "Массаж", "Витамины", "Экипировка"],
+      "Цветы": ["Букеты", "Комнатные растения", "Цветы в горшках", "Декор"],
+      "Другое": ["Сюрприз", "Денежный подарок", "Впечатления", "Что-то особенное"]
+    };
+
+    const catIcons = {
+      "Украшения": "💎", "Одежда и обувь": "👗", "Косметика и уход": "💄", "Парфюм": "🌸",
+      "Путешествия и впечатления": "✈️", "Еда и рестораны": "🍰", "Техника и гаджеты": "📱",
+      "Книги и хобби": "📚", "Дом и уют": "🏠", "Спорт и здоровье": "🧘", "Цветы": "💐", "Другое": "✨"
+    };
+
+    // Состояние: какие подкатегории выбраны
+    let selectedSubs = {};
+    let currentCategory = null;
+
+    const categoriesContainer = document.getElementById('categories');
+    const modal = document.getElementById('subModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalOptions = document.getElementById('modalOptions');
     const wishes = document.getElementById('wishes');
     const nameInput = document.getElementById('name');
     const toast = document.getElementById('toast');
+
+    // Генерируем кнопки категорий
+    Object.keys(subCategories).forEach(catName => {
+      const div = document.createElement('div');
+      div.className = 'cat';
+      div.dataset.cat = catName;
+      div.innerHTML = `<span>${catIcons[catName]}</span>${catName}<div class="cat-badge">0</div>`;
+      
+      div.addEventListener('click', () => openModal(catName));
+      categoriesContainer.appendChild(div);
+    });
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -310,19 +224,59 @@
       setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
-    cats.forEach(el => {
-      el.addEventListener('click', () => {
-        const cat = el.dataset.cat;
-        if (selected.has(cat)) {
-          selected.delete(cat);
-          el.classList.remove('selected');
-        } else {
-          selected.add(cat);
-          el.classList.add('selected');
-        }
-        tg.HapticFeedback.selectionChanged();
+    // Открытие модального окна
+    function openModal(catName) {
+      currentCategory = catName;
+      modalTitle.textContent = catName;
+      modalOptions.innerHTML = '';
+      
+      const subs = subCategories[catName];
+      const currentSelected = selectedSubs[catName] || new Set();
+
+      subs.forEach(sub => {
+        const btn = document.createElement('div');
+        btn.className = 'sub-item' + (currentSelected.has(sub) ? ' selected' : '');
+        btn.textContent = sub;
+        btn.onclick = () => {
+          if (selectedSubs[catName].has(sub)) {
+            selectedSubs[catName].delete(sub);
+            btn.classList.remove('selected');
+          } else {
+            selectedSubs[catName].add(sub);
+            btn.classList.add('selected');
+          }
+          tg.HapticFeedback.selectionChanged();
+        };
+        modalOptions.appendChild(btn);
       });
-    });
+
+      if (!selectedSubs[catName]) selectedSubs[catName] = new Set();
+      modal.classList.add('show');
+    }
+
+    // Закрытие модального окна
+    function closeModal() {
+      modal.classList.remove('show');
+      updateCatBadge(currentCategory);
+    }
+
+    // Обновление счетчика на главной кнопке
+    function updateCatBadge(catName) {
+      const catDiv = document.querySelector(`.cat[data-cat="${catName}"]`);
+      const badge = catDiv.querySelector('.cat-badge');
+      const count = selectedSubs[catName] ? selectedSubs[catName].size : 0;
+      
+      badge.textContent = count;
+      if (count > 0) {
+        catDiv.classList.add('selected', 'has-subs');
+      } else {
+        catDiv.classList.remove('selected', 'has-subs');
+      }
+    }
+
+    document.getElementById('modalClose').onclick = closeModal;
+    document.getElementById('modalDone').onclick = closeModal;
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
     document.querySelectorAll('.chip').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -334,20 +288,34 @@
     });
 
     document.getElementById('clearBtn').addEventListener('click', () => {
-      selected.clear();
-      cats.forEach(c => c.classList.remove('selected'));
+      selectedSubs = {};
+      document.querySelectorAll('.cat').forEach(c => {
+        c.classList.remove('selected', 'has-subs');
+        c.querySelector('.cat-badge').textContent = '0';
+      });
       wishes.value = '';
       nameInput.value = '';
       tg.HapticFeedback.impactOccurred('medium');
       showToast('Очищено');
     });
 
+    // Отправка
     document.getElementById('sendBtn').addEventListener('click', async () => {
-      const categories = Array.from(selected);
       const text = wishes.value.trim();
       const name = nameInput.value.trim();
+      
+      let categoriesText = "";
+      let hasSelections = false;
 
-      if (categories.length === 0 && !text) {
+      // Собираем текст из выбранных подкатегорий
+      for (const [cat, subs] of Object.entries(selectedSubs)) {
+        if (subs.size > 0) {
+          hasSelections = true;
+          categoriesText += `• ${cat}: ${Array.from(subs).join(', ')}\n`;
+        }
+      }
+
+      if (!hasSelections && !text) {
         showToast('Выбери хотя бы категорию или напиши пожелание');
         tg.HapticFeedback.notificationOccurred('error');
         return;
@@ -357,8 +325,8 @@
       const CHAT_ID = "1372057809"; 
 
       const message = `🎁 *Новые пожелания!*\n\n` +
-                      `👤 *От:* ${name || 'Аноним'}\n` +
-                      `📂 *Категории:* ${categories.length > 0 ? categories.join(', ') : 'не выбраны'}\n\n` +
+                      `👤 *От:* ${name || 'Аноним'}\n\n` +
+                      (categoriesText ? `📂 *Категории:*\n${categoriesText}\n` : '') +
                       `✍️ *Пожелания:*\n${text || '—'}`;
 
       const btn = document.getElementById('sendBtn');
@@ -377,11 +345,10 @@
           tg.showAlert('✅ Пожелания успешно отправлены!');
           setTimeout(() => tg.close(), 1500);
         } else {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Ошибка сервера');
+          throw new Error('Ошибка сервера');
         }
       } catch (error) {
-        tg.showAlert('❌ Ошибка отправки: ' + error.message);
+        tg.showAlert('❌ Ошибка отправки. Проверьте интернет.');
         btn.textContent = 'Отправить 💌';
         btn.disabled = false;
       }
