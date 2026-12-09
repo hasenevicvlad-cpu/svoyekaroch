@@ -22,6 +22,7 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 16px 120px; line-height: 1.45;
+      overflow-x: hidden;
     }
 
     .header { text-align: center; margin-bottom: 20px; padding-top: 8px; }
@@ -33,60 +34,97 @@
       display: flex; align-items: center; justify-content: center; gap: 8px;
       background: #1c1c1e; border: 1px solid #333; border-radius: 20px;
       padding: 8px 16px; margin: 0 auto 20px; width: fit-content;
-      font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; 
+      transition: all 0.2s ease;
     }
-    .profile-badge:active { background: #2c2c2e; }
+    .profile-badge:hover { background: #2c2c2e; transform: translateY(-2px); }
+    .profile-badge:active { transform: scale(0.95); background: #111; }
     .profile-badge span.edit-icon { font-size: 1.1rem; opacity: 0.7; }
 
     .section-title { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--hint); margin: 20px 0 12px; }
 
+    /* Категории */
     .categories { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .cat {
       background: var(--secondary); border: 2px solid transparent; border-radius: 16px; padding: 14px 12px;
-      text-align: center; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; user-select: none;
+      text-align: center; font-size: 0.95rem; font-weight: 500; cursor: pointer; user-select: none;
       position: relative;
+      /* Плавные переходы для ховера и нажатия */
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
+    /* Эффект при наведении (на ПК) */
+    .cat:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      border-color: #444;
+    }
+    /* Эффект при нажатии */
+    .cat:active {
+      transform: scale(0.93) translateY(0);
+    }
+    
     .cat.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .cat.selected:hover { box-shadow: 0 6px 16px rgba(255, 107, 157, 0.2); }
+    
     .cat span { display: block; font-size: 1.4rem; margin-bottom: 4px; }
     
     .cat-badge {
       position: absolute; top: -5px; right: -5px; background: var(--accent); color: white;
       font-size: 0.7rem; font-weight: bold; width: 20px; height: 20px; border-radius: 50%;
       display: none; align-items: center; justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
     }
-    .cat.has-subs .cat-badge { display: flex; }
+    .cat.has-subs .cat-badge { display: flex; animation: badgePop 0.3s ease-out; }
 
+    @keyframes badgePop {
+      0% { transform: scale(0); }
+      80% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* Текстовое поле */
     .wishes-area { margin-top: 8px; }
     textarea {
       width: 100%; min-height: 120px; border: 2px solid var(--secondary); border-radius: 16px; padding: 14px 16px;
-      font-size: 1rem; font-family: inherit; background: var(--secondary); color: var(--text); resize: vertical; outline: none; transition: border-color 0.2s;
+      font-size: 1rem; font-family: inherit; background: var(--secondary); color: var(--text); resize: vertical; outline: none; 
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
-    textarea:focus { border-color: var(--accent); }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1); }
     textarea::placeholder { color: var(--hint); }
     .hint { font-size: 0.8rem; color: var(--hint); margin-top: 8px; }
 
+    /* Загрузка фото */
     .photo-upload { margin-top: 8px; }
     .photo-label {
       display: block; background: var(--secondary); border: 2px dashed #444; border-radius: 14px;
       padding: 20px; text-align: center; cursor: pointer; color: var(--hint); font-size: 0.95rem;
-      transition: border-color 0.2s;
+      transition: all 0.3s ease;
     }
-    .photo-label:active { border-color: var(--accent); }
+    .photo-label:hover { border-color: var(--accent); color: var(--text); background: #2c2c2e; }
+    .photo-label:active { transform: scale(0.98); }
 
+    /* Чипсы (быстрые подсказки) */
     .examples { margin-top: 16px; background: var(--secondary); border-radius: 14px; padding: 12px 14px; }
     .examples-title { font-size: 0.8rem; font-weight: 600; color: var(--hint); margin-bottom: 8px; }
     .chip {
       display: inline-block; background: #2c2c2e; color: #ffffff; border-radius: 20px; padding: 6px 12px;
-      font-size: 0.85rem; margin: 4px 4px 0 0; cursor: pointer; border: 1px solid #444; transition: background 0.15s;
+      font-size: 0.85rem; margin: 4px 4px 0 0; cursor: pointer; border: 1px solid #444; 
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
     }
-    .chip:active { background: var(--accent-soft); }
+    .chip:hover { transform: translateY(-2px); background: #3a3a3c; border-color: var(--accent); }
+    .chip:active { transform: scale(0.9); background: var(--accent-soft); }
 
+    /* Кнопки */
     .footer {
       position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px 24px;
       background: linear-gradient(to top, var(--bg) 70%, transparent); display: flex; gap: 10px; z-index: 10;
     }
-    .btn { flex: 1; border: none; border-radius: 14px; padding: 16px; font-size: 1.05rem; font-weight: 600; cursor: pointer; transition: transform 0.15s, opacity 0.15s; }
-    .btn:active { transform: scale(0.97); }
+    .btn { 
+      flex: 1; border: none; border-radius: 14px; padding: 16px; font-size: 1.05rem; font-weight: 600; cursor: pointer; 
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s, filter 0.2s;
+    }
+    .btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    .btn:active { transform: scale(0.92); }
     .btn-primary { background: var(--button); color: var(--button-text); }
     .btn-secondary { background: var(--secondary); color: var(--text); flex: 0.4; }
 
@@ -99,31 +137,49 @@
     .name-input {
       width: 100%; border: 2px solid var(--secondary); border-radius: 14px; padding: 12px 16px; font-size: 1rem;
       background: var(--secondary); color: var(--text); outline: none; margin-bottom: 8px;
+      transition: border-color 0.3s ease;
     }
     .name-input:focus { border-color: var(--accent); }
 
-    /* Модальные окна */
+    /* Модальные окна (с плавным появлением) */
     .modal {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      display: flex; opacity: 0; visibility: hidden; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.8); z-index: 1000; align-items: flex-end; justify-content: center;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
-    .modal.show { display: flex; }
+    .modal.show { opacity: 1; visibility: visible; }
     .modal-content {
       background: var(--secondary); width: 100%; max-height: 90vh; border-radius: 24px 24px 0 0;
-      padding: 20px 20px 30px; display: flex; flex-direction: column; animation: slideUp 0.3s ease;
+      padding: 20px 20px 30px; display: flex; flex-direction: column; 
+      transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
     }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal.show .modal-content { transform: translateY(0); }
     
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .modal-title { font-size: 1.2rem; font-weight: 700; color: var(--text); }
-    .modal-close { background: none; border: none; color: var(--hint); font-size: 1.5rem; cursor: pointer; padding: 0 5px; }
+    .modal-close { background: none; border: none; color: var(--hint); font-size: 1.5rem; cursor: pointer; padding: 0 5px; transition: transform 0.2s; }
+    .modal-close:hover { transform: rotate(90deg) scale(1.1); color: #fff; }
     
-    .sub-grid { display: flex; flex-wrap: wrap; gap: 8px; overflow-y: auto; flex: 1; padding-bottom: 10px; }
+    .sub-grid { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; padding-bottom: 10px; }
     .sub-item {
       background: #2c2c2e; border: 1px solid #444; color: var(--text); padding: 10px 14px;
-      border-radius: 12px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+      border-radius: 12px; font-size: 0.9rem; cursor: pointer; 
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s;
     }
+    .sub-item:hover { transform: translateY(-2px); border-color: #666; }
+    .sub-item:active { transform: scale(0.9); }
+    
+    /* Анимация выбора подкатегории */
     .sub-item.selected { background: var(--accent); color: white; border-color: var(--accent); }
+    .sub-item.selected { animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes popIn {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.85); }
+      100% { transform: scale(1); }
+    }
+
     .modal-footer { margin-top: 10px; padding-top: 15px; }
 
     /* Список профилей */
@@ -131,14 +187,17 @@
     .profile-item {
       display: flex; justify-content: space-between; align-items: center;
       background: #1c1c1e; padding: 12px 15px; border-radius: 12px; border: 1px solid #333; cursor: pointer;
+      transition: all 0.2s ease;
     }
+    .profile-item:hover { border-color: #555; transform: translateX(2px); }
     .profile-item.active { border-color: var(--accent); background: var(--accent-soft); }
     .profile-info { flex: 1; }
     .profile-name { font-weight: 600; font-size: 1rem; }
     .profile-dob { font-size: 0.8rem; color: var(--hint); margin-top: 2px; }
     .profile-actions { display: flex; gap: 10px; }
-    .icon-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; opacity: 0.7; padding: 5px; }
-    .icon-btn:active { opacity: 1; }
+    .icon-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; opacity: 0.7; padding: 5px; transition: transform 0.2s, opacity 0.2s; }
+    .icon-btn:hover { opacity: 1; transform: scale(1.15); }
+    .icon-btn:active { transform: scale(0.9); }
   </style>
 </head>
 <body>
@@ -222,13 +281,10 @@
         <button class="modal-close" onclick="closeProfilesModal()">✕</button>
       </div>
       
-      <!-- Список профилей -->
       <div class="profile-list" id="profileList"></div>
       
-      <!-- Кнопка добавления нового профиля -->
       <button class="btn btn-secondary" id="addNewProfileBtn" style="width: 100%; margin-bottom: 10px;" onclick="showProfileForm()">+ Добавить профиль</button>
 
-      <!-- Форма создания/редактирования профиля -->
       <div id="profileFormView" style="display: none; border-top: 1px solid #333; padding-top: 15px;">
         <div class="modal-title" id="profileFormTitle" style="margin-bottom: 15px; font-size: 1rem;">Новый профиль</div>
         <input type="hidden" id="editingProfileId">
@@ -278,8 +334,6 @@
     let selectedSubs = {};
     let currentCategory = null;
     let selectedPhoto = null;
-
-    // Данные профилей
     let profilesData = { profiles: [], activeId: null };
 
     const categoriesContainer = document.getElementById('categories');
@@ -301,7 +355,6 @@
       }
       
       if (profilesData.profiles.length === 0) {
-        // Если профилей нет, сразу открываем окно и форму
         openProfilesModal();
         showProfileForm();
       } else {
@@ -415,19 +468,15 @@
       }
 
       if (editId) {
-        // Редактирование
         const p = profilesData.profiles.find(prof => prof.id == editId);
         if (p) {
           p.name = name;
           p.dob = dob;
         }
       } else {
-        // Создание
         const newId = Date.now();
         profilesData.profiles.push({ id: newId, name, dob });
-        if (!profilesData.activeId) {
-          profilesData.activeId = newId;
-        }
+        if (!profilesData.activeId) profilesData.activeId = newId;
       }
       
       saveProfilesData();
@@ -436,7 +485,6 @@
     }
 
     // --- ОСТАЛЬНАЯ ЛОГИКА ---
-
     loadProfiles();
 
     Object.keys(subCategories).forEach(catName => {
@@ -708,7 +756,5 @@
       }
     });
   </script>
-</body>
-</html>
 </body>
 </html>
