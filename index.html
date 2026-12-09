@@ -24,9 +24,19 @@
       background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 16px 120px; line-height: 1.45;
     }
 
-    .header { text-align: center; margin-bottom: 24px; padding-top: 8px; }
+    .header { text-align: center; margin-bottom: 20px; padding-top: 8px; }
     .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
     .header p { color: var(--hint); font-size: 0.95rem; }
+
+    /* Кнопка активного профиля */
+    .profile-badge {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: #1c1c1e; border: 1px solid #333; border-radius: 20px;
+      padding: 8px 16px; margin: 0 auto 20px; width: fit-content;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .profile-badge:active { background: #2c2c2e; }
+    .profile-badge span.edit-icon { font-size: 1.1rem; opacity: 0.7; }
 
     .section-title { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--hint); margin: 20px 0 12px; }
 
@@ -55,7 +65,6 @@
     textarea::placeholder { color: var(--hint); }
     .hint { font-size: 0.8rem; color: var(--hint); margin-top: 8px; }
 
-    /* Блок загрузки фото */
     .photo-upload { margin-top: 8px; }
     .photo-label {
       display: block; background: var(--secondary); border: 2px dashed #444; border-radius: 14px;
@@ -115,18 +124,33 @@
       border-radius: 12px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
     }
     .sub-item.selected { background: var(--accent); color: white; border-color: var(--accent); }
-    
     .modal-footer { margin-top: 10px; padding-top: 15px; }
 
-    /* Окно профиля */
-    #profileModal { align-items: center; justify-content: center; }
-    #profileModal .modal-content { border-radius: 24px; max-width: 400px; margin: 20px; }
+    /* Список профилей */
+    .profile-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; max-height: 40vh; overflow-y: auto; }
+    .profile-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1c1c1e; padding: 12px 15px; border-radius: 12px; border: 1px solid #333; cursor: pointer;
+    }
+    .profile-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .profile-info { flex: 1; }
+    .profile-name { font-weight: 600; font-size: 1rem; }
+    .profile-dob { font-size: 0.8rem; color: var(--hint); margin-top: 2px; }
+    .profile-actions { display: flex; gap: 10px; }
+    .icon-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; opacity: 0.7; padding: 5px; }
+    .icon-btn:active { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="header">
     <h1>💝 Мои желания</h1>
     <p>Выбери категории и напиши, что тебе хочется</p>
+  </div>
+
+  <!-- Кнопка текущего профиля -->
+  <div class="profile-badge" id="profileSwitcher" onclick="openProfilesModal()">
+    <span>👤 Профиль: <span id="activeProfileName">Загрузка...</span></span>
+    <span class="edit-icon">⚙️</span>
   </div>
 
   <div class="section-title">Категории (нажми, чтобы уточнить)</div>
@@ -141,9 +165,7 @@
   <div class="section-title">Фото (необязательно)</div>
   <div class="photo-upload">
     <input type="file" id="photoInput" accept="image/*" style="display:none">
-    <label for="photoInput" class="photo-label" id="photoLabel">
-      📷 Нажми, чтобы добавить фото
-    </label>
+    <label for="photoInput" class="photo-label" id="photoLabel">📷 Нажми, чтобы добавить фото</label>
     <div id="photoPreview" style="display:none; margin-top: 10px;">
       <img id="previewImg" style="max-width: 100%; border-radius: 12px;">
       <button id="removePhoto" style="margin-top: 8px; background: none; border: 1px solid #ff6b9d; color: #ff6b9d; border-radius: 8px; padding: 6px 12px;">Удалить фото</button>
@@ -192,18 +214,32 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО АНКЕТЫ (ПРОФИЛЯ) -->
-  <div class="modal" id="profileModal">
-    <div class="modal-content">
+  <!-- МОДАЛЬНОЕ ОКНО УПРАВЛЕНИЯ ПРОФИЛЯМИ -->
+  <div class="modal" id="profilesModal">
+    <div class="modal-content" style="max-height: 85vh;">
       <div class="modal-header">
-        <div class="modal-title">Давай познакомимся! 👋</div>
+        <div class="modal-title">Мои профили</div>
+        <button class="modal-close" onclick="closeProfilesModal()">✕</button>
       </div>
-      <p style="color: var(--hint); font-size: 0.9rem; margin-bottom: 16px;">Эти данные сохранятся, чтобы тебе не пришлось вводить их каждый раз.</p>
       
-      <input type="text" id="profName" class="name-input" placeholder="Твоё имя" maxlength="40">
-      <input type="text" id="profDob" class="name-input" placeholder="Дата рождения (ДД.ММ.ГГГГ)" maxlength="10">
+      <!-- Список профилей -->
+      <div class="profile-list" id="profileList"></div>
       
-      <button class="btn btn-primary" id="saveProfileBtn" style="margin-top: 10px;">Сохранить</button>
+      <!-- Кнопка добавления нового профиля -->
+      <button class="btn btn-secondary" id="addNewProfileBtn" style="width: 100%; margin-bottom: 10px;" onclick="showProfileForm()">+ Добавить профиль</button>
+
+      <!-- Форма создания/редактирования профиля -->
+      <div id="profileFormView" style="display: none; border-top: 1px solid #333; padding-top: 15px;">
+        <div class="modal-title" id="profileFormTitle" style="margin-bottom: 15px; font-size: 1rem;">Новый профиль</div>
+        <input type="hidden" id="editingProfileId">
+        <input type="text" id="profName" class="name-input" placeholder="Имя" maxlength="40">
+        <input type="text" id="profDob" class="name-input" placeholder="Дата рождения (ДД.ММ.ГГГГ)" maxlength="10">
+        
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <button class="btn btn-secondary" style="flex: 1;" onclick="hideProfileForm()">Отмена</button>
+          <button class="btn btn-primary" style="flex: 1;" onclick="saveProfile()">Сохранить</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -242,7 +278,9 @@
     let selectedSubs = {};
     let currentCategory = null;
     let selectedPhoto = null;
-    let userProfile = null;
+
+    // Данные профилей
+    let profilesData = { profiles: [], activeId: null };
 
     const categoriesContainer = document.getElementById('categories');
     const modal = document.getElementById('subModal');
@@ -255,35 +293,152 @@
     const previewImg = document.getElementById('previewImg');
     const photoLabel = document.getElementById('photoLabel');
 
-    // ПРОВЕРКА ПРОФИЛЯ ПРИ ЗАПУСКЕ
-    function initProfile() {
-      const saved = localStorage.getItem('wishlist_profile');
+    // --- ЛОГИКА ПРОФИЛЕЙ ---
+    function loadProfiles() {
+      const saved = localStorage.getItem('wishlist_profiles');
       if (saved) {
-        userProfile = JSON.parse(saved);
+        profilesData = JSON.parse(saved);
+      }
+      
+      if (profilesData.profiles.length === 0) {
+        // Если профилей нет, сразу открываем окно и форму
+        openProfilesModal();
+        showProfileForm();
       } else {
-        // Если профиля нет, показываем анкету
-        document.getElementById('profileModal').classList.add('show');
+        updateActiveProfileUI();
       }
     }
 
-    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+    function saveProfilesData() {
+      localStorage.setItem('wishlist_profiles', JSON.stringify(profilesData));
+      updateActiveProfileUI();
+      renderProfileList();
+    }
+
+    function updateActiveProfileUI() {
+      const active = profilesData.profiles.find(p => p.id === profilesData.activeId);
+      if (active) {
+        document.getElementById('activeProfileName').textContent = active.name;
+      } else {
+        document.getElementById('activeProfileName').textContent = 'Выбрать';
+      }
+    }
+
+    function openProfilesModal() {
+      renderProfileList();
+      hideProfileForm();
+      document.getElementById('profilesModal').classList.add('show');
+    }
+
+    function closeProfilesModal() {
+      document.getElementById('profilesModal').classList.remove('show');
+    }
+
+    function renderProfileList() {
+      const list = document.getElementById('profileList');
+      list.innerHTML = '';
+
+      if (profilesData.profiles.length === 0) {
+        list.innerHTML = '<p style="color:var(--hint); text-align:center; margin: 20px 0;">У вас пока нет профилей</p>';
+        return;
+      }
+
+      profilesData.profiles.forEach(p => {
+        const isActive = p.id === profilesData.activeId;
+        const div = document.createElement('div');
+        div.className = `profile-item ${isActive ? 'active' : ''}`;
+        
+        div.innerHTML = `
+          <div class="profile-info" onclick="setActiveProfile(${p.id})">
+            <div class="profile-name">${p.name} ${isActive ? '✅' : ''}</div>
+            <div class="profile-dob">${p.dob}</div>
+          </div>
+          <div class="profile-actions">
+            <button class="icon-btn" onclick="editProfile(${p.id})">✏️</button>
+            <button class="icon-btn" onclick="deleteProfile(${p.id})">🗑️</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function setActiveProfile(id) {
+      profilesData.activeId = id;
+      saveProfilesData();
+      tg.HapticFeedback.selectionChanged();
+    }
+
+    function deleteProfile(id) {
+      if (confirm('Удалить этот профиль?')) {
+        profilesData.profiles = profilesData.profiles.filter(p => p.id !== id);
+        if (profilesData.activeId === id) {
+          profilesData.activeId = profilesData.profiles.length > 0 ? profilesData.profiles[0].id : null;
+        }
+        saveProfilesData();
+      }
+    }
+
+    function showProfileForm() {
+      document.getElementById('addNewProfileBtn').style.display = 'none';
+      document.getElementById('profileFormView').style.display = 'block';
+      document.getElementById('editingProfileId').value = '';
+      document.getElementById('profName').value = '';
+      document.getElementById('profDob').value = '';
+      document.getElementById('profileFormTitle').textContent = 'Новый профиль';
+    }
+
+    function hideProfileForm() {
+      document.getElementById('profileFormView').style.display = 'none';
+      document.getElementById('addNewProfileBtn').style.display = 'block';
+    }
+
+    function editProfile(id) {
+      const p = profilesData.profiles.find(prof => prof.id === id);
+      if (!p) return;
+      
+      document.getElementById('addNewProfileBtn').style.display = 'none';
+      document.getElementById('profileFormView').style.display = 'block';
+      document.getElementById('editingProfileId').value = p.id;
+      document.getElementById('profName').value = p.name;
+      document.getElementById('profDob').value = p.dob;
+      document.getElementById('profileFormTitle').textContent = 'Редактировать профиль';
+    }
+
+    function saveProfile() {
       const name = document.getElementById('profName').value.trim();
       const dob = document.getElementById('profDob').value.trim();
-      
+      const editId = document.getElementById('editingProfileId').value;
+
       if (!name || !dob) {
         tg.showAlert('Пожалуйста, заполни имя и дату рождения');
         return;
       }
+
+      if (editId) {
+        // Редактирование
+        const p = profilesData.profiles.find(prof => prof.id == editId);
+        if (p) {
+          p.name = name;
+          p.dob = dob;
+        }
+      } else {
+        // Создание
+        const newId = Date.now();
+        profilesData.profiles.push({ id: newId, name, dob });
+        if (!profilesData.activeId) {
+          profilesData.activeId = newId;
+        }
+      }
       
-      userProfile = { name, dob };
-      localStorage.setItem('wishlist_profile', JSON.stringify(userProfile));
-      document.getElementById('profileModal').classList.remove('show');
+      saveProfilesData();
+      hideProfileForm();
       tg.HapticFeedback.notificationOccurred('success');
-    });
+    }
 
-    initProfile(); // Запускаем проверку
+    // --- ОСТАЛЬНАЯ ЛОГИКА ---
 
-    // Генерация кнопок категорий
+    loadProfiles();
+
     Object.keys(subCategories).forEach(catName => {
       const div = document.createElement('div');
       div.className = 'cat';
@@ -299,7 +454,6 @@
       setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
-    // Обработка фото
     photoInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file) {
@@ -326,7 +480,6 @@
       photoLabel.style.display = 'block';
     });
 
-    // Модальное окно
     function openModal(catName) {
       currentCategory = catName;
       modalTitle.textContent = catName;
@@ -474,8 +627,15 @@
       showToast('Очищено');
     });
 
-    // ОТПРАВКА
     document.getElementById('sendBtn').addEventListener('click', async () => {
+      const activeProfile = profilesData.profiles.find(p => p.id === profilesData.activeId);
+      
+      if (!activeProfile) {
+        tg.showAlert('Сначала выберите или создайте профиль!');
+        openProfilesModal();
+        return;
+      }
+
       const text = wishes.value.trim();
       
       let categoriesText = "";
@@ -497,7 +657,6 @@
       const WORKER_URL = "https://telegram-proxy.hasenevicvlad.workers.dev"; 
       const CHAT_ID = "1372057809"; 
 
-      // Формируем ссылку на Telegram пользователя
       const tgUser = tg.initDataUnsafe?.user;
       let tgLinkText = "Скрыт";
       let tgLinkUrl = "";
@@ -512,9 +671,8 @@
         }
       }
 
-      // Собираем итоговое сообщение
       const message = `🎁 *Новые пожелания!*\n\n` +
-                      `👤 *Анкета:* ${userProfile?.name || 'Не указано'} (${userProfile?.dob || 'Не указано'})\n` +
+                      `👤 *Анкета:* ${activeProfile.name} (${activeProfile.dob})\n` +
                       `🔗 *Связь:* [${tgLinkText}](${tgLinkUrl})\n\n` +
                       (categoriesText ? `📂 *Категории:*\n${categoriesText}\n` : '') +
                       `✍️ *Пожелания:*\n${text || '—'}`;
