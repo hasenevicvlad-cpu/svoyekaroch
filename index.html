@@ -39,7 +39,6 @@
     .cat.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
     .cat span { display: block; font-size: 1.4rem; margin-bottom: 4px; }
     
-    /* Индикатор выбранных подкатегорий */
     .cat-badge {
       position: absolute; top: -5px; right: -5px; background: var(--accent); color: white;
       font-size: 0.7rem; font-weight: bold; width: 20px; height: 20px; border-radius: 50%;
@@ -49,12 +48,21 @@
 
     .wishes-area { margin-top: 8px; }
     textarea {
-      width: 100%; min-height: 140px; border: 2px solid var(--secondary); border-radius: 16px; padding: 14px 16px;
+      width: 100%; min-height: 120px; border: 2px solid var(--secondary); border-radius: 16px; padding: 14px 16px;
       font-size: 1rem; font-family: inherit; background: var(--secondary); color: var(--text); resize: vertical; outline: none; transition: border-color 0.2s;
     }
     textarea:focus { border-color: var(--accent); }
     textarea::placeholder { color: var(--hint); }
     .hint { font-size: 0.8rem; color: var(--hint); margin-top: 8px; }
+
+    /* Блок загрузки фото */
+    .photo-upload { margin-top: 8px; }
+    .photo-label {
+      display: block; background: var(--secondary); border: 2px dashed #444; border-radius: 14px;
+      padding: 20px; text-align: center; cursor: pointer; color: var(--hint); font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+    .photo-label:active { border-color: var(--accent); }
 
     .examples { margin-top: 16px; background: var(--secondary); border-radius: 14px; padding: 12px 14px; }
     .examples-title { font-size: 0.8rem; font-weight: 600; color: var(--hint); margin-bottom: 8px; }
@@ -85,14 +93,14 @@
     }
     .name-input:focus { border-color: var(--accent); }
 
-    /* 👇 СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА ПОДКАТЕГОРИЙ 👇 */
+    /* Модальное окно */
     .modal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.7); z-index: 1000; align-items: flex-end; justify-content: center;
     }
     .modal.show { display: flex; }
     .modal-content {
-      background: var(--secondary); width: 100%; max-height: 85vh; border-radius: 24px 24px 0 0;
+      background: var(--secondary); width: 100%; max-height: 90vh; border-radius: 24px 24px 0 0;
       padding: 20px 20px 30px; display: flex; flex-direction: column; animation: slideUp 0.3s ease;
     }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -101,14 +109,14 @@
     .modal-title { font-size: 1.2rem; font-weight: 700; color: var(--text); }
     .modal-close { background: none; border: none; color: var(--hint); font-size: 1.5rem; cursor: pointer; padding: 0 5px; }
     
-    .sub-grid { display: flex; flex-wrap: wrap; gap: 8px; overflow-y: auto; padding-bottom: 20px; }
+    .sub-grid { display: flex; flex-wrap: wrap; gap: 8px; overflow-y: auto; flex: 1; padding-bottom: 10px; }
     .sub-item {
       background: #2c2c2e; border: 1px solid #444; color: var(--text); padding: 10px 14px;
       border-radius: 12px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
     }
     .sub-item.selected { background: var(--accent); color: white; border-color: var(--accent); }
     
-    .modal-footer { margin-top: auto; padding-top: 15px; }
+    .modal-footer { margin-top: 10px; padding-top: 15px; }
   </style>
 </head>
 <body>
@@ -121,18 +129,28 @@
   <input type="text" class="name-input" id="name" placeholder="Твоё имя..." maxlength="40" />
 
   <div class="section-title">Категории (нажми, чтобы уточнить)</div>
-  <div class="categories" id="categories">
-    <!-- Кнопки генерируются через JS для удобства -->
-  </div>
+  <div class="categories" id="categories"></div>
 
   <div class="section-title">Конкретные пожелания</div>
   <div class="wishes-area">
-    <textarea id="wishes" placeholder="Напиши всё, что хочешь...&#10;&#10;Например:&#10;• Серьги с жемчугом&#10;• Поход в спа&#10;• Кроссовки Nike Air"></textarea>
+    <textarea id="wishes" placeholder="Напиши всё, что хочешь..."></textarea>
     <p class="hint">Можно писать свободно — ссылки, размеры, цвета и т.д.</p>
   </div>
 
+  <div class="section-title">Фото (необязательно)</div>
+  <div class="photo-upload">
+    <input type="file" id="photoInput" accept="image/*" style="display:none">
+    <label for="photoInput" class="photo-label" id="photoLabel">
+      📷 Нажми, чтобы добавить фото
+    </label>
+    <div id="photoPreview" style="display:none; margin-top: 10px;">
+      <img id="previewImg" style="max-width: 100%; border-radius: 12px;">
+      <button id="removePhoto" style="margin-top: 8px; background: none; border: 1px solid #ff6b9d; color: #ff6b9d; border-radius: 8px; padding: 6px 12px;">Удалить фото</button>
+    </div>
+  </div>
+
   <div class="examples">
-    <div class="examples-title">Быстрые подсказки (нажми, чтобы добавить):</div>
+    <div class="examples-title">Быстрые подсказки:</div>
     <span class="chip" data-text="Что-нибудь из украшений 💎">Украшения</span>
     <span class="chip" data-text="Поход в хороший ресторан 🍝">Ресторан</span>
     <span class="chip" data-text="Цветы (пионы / розы) 💐">Цветы</span>
@@ -146,16 +164,29 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ПОДКАТЕГОРИЙ -->
+  <!-- МОДАЛЬНОЕ ОКНО -->
   <div class="modal" id="subModal">
     <div class="modal-content">
       <div class="modal-header">
         <div class="modal-title" id="modalTitle">Категория</div>
         <button class="modal-close" id="modalClose">✕</button>
       </div>
-      <div class="sub-grid" id="modalOptions">
-        <!-- Опции генерируются JS -->
+      <div class="sub-grid" id="modalOptions"></div>
+      
+      <!-- Форма WB/OZON -->
+      <div id="wbFormContainer" style="display:none; margin-top: 15px; padding: 15px; background: #1a1a1a; border-radius: 12px;">
+        <div style="font-size: 0.9rem; margin-bottom: 8px; color: var(--hint);">Выберите маркетплейс и введите артикул:</div>
+        <select id="wbMarketplace" style="width: 100%; padding: 10px; border-radius: 8px; background: #2c2c2e; color: white; border: 1px solid #444; margin-bottom: 8px;">
+          <option value="WB">Wildberries</option>
+          <option value="OZON">OZON</option>
+        </select>
+        <input type="text" id="wbArticle" placeholder="Артикул (ID товара)" style="width: 100%; padding: 10px; border-radius: 8px; background: #2c2c2e; color: white; border: 1px solid #444; margin-bottom: 8px;">
+        <button id="wbAddBtn" class="btn btn-primary" style="width: 100%; padding: 10px; font-size: 0.95rem;">Добавить</button>
       </div>
+
+      <!-- Список добавленных артикулов -->
+      <div id="wbItemsList" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;"></div>
+
       <div class="modal-footer">
         <button class="btn btn-primary" id="modalDone" style="width: 100%;">Готово</button>
       </div>
@@ -173,7 +204,6 @@
     document.documentElement.style.setProperty('--text', '#ffffff');
     document.documentElement.style.setProperty('--secondary', '#1c1c1e');
 
-    // 👇 БАЗА ДАННЫХ ПОДКАТЕГОРИЙ 👇
     const subCategories = {
       "Украшения": ["Серьги", "Кольца", "Браслеты", "Цепочки", "Подвески", "Золото", "Серебро", "Жемчуг", "Камни"],
       "Одежда и обувь": ["Верхняя одежда", "Платья", "Джинсы", "Футболки", "Обувь", "Спортивная одежда", "Аксессуары"],
@@ -195,9 +225,9 @@
       "Книги и хобби": "📚", "Дом и уют": "🏠", "Спорт и здоровье": "🧘", "Цветы": "💐", "Другое": "✨"
     };
 
-    // Состояние: какие подкатегории выбраны
     let selectedSubs = {};
     let currentCategory = null;
+    let selectedPhoto = null;
 
     const categoriesContainer = document.getElementById('categories');
     const modal = document.getElementById('subModal');
@@ -206,14 +236,17 @@
     const wishes = document.getElementById('wishes');
     const nameInput = document.getElementById('name');
     const toast = document.getElementById('toast');
+    const photoInput = document.getElementById('photoInput');
+    const photoPreview = document.getElementById('photoPreview');
+    const previewImg = document.getElementById('previewImg');
+    const photoLabel = document.getElementById('photoLabel');
 
-    // Генерируем кнопки категорий
+    // Генерация кнопок категорий
     Object.keys(subCategories).forEach(catName => {
       const div = document.createElement('div');
       div.className = 'cat';
       div.dataset.cat = catName;
       div.innerHTML = `<span>${catIcons[catName]}</span>${catName}<div class="cat-badge">0</div>`;
-      
       div.addEventListener('click', () => openModal(catName));
       categoriesContainer.appendChild(div);
     });
@@ -224,25 +257,54 @@
       setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
-    // Открытие модального окна
+    // Обработка фото
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        if (file.size > 10 * 1024 * 1024) {
+          tg.showAlert('Фото слишком большое. Максимум 10 МБ.');
+          photoInput.value = '';
+          return;
+        }
+        selectedPhoto = file;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          previewImg.src = ev.target.result;
+          photoPreview.style.display = 'block';
+          photoLabel.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById('removePhoto').addEventListener('click', () => {
+      selectedPhoto = null;
+      photoInput.value = '';
+      photoPreview.style.display = 'none';
+      photoLabel.style.display = 'block';
+    });
+
+    // Модальное окно
     function openModal(catName) {
       currentCategory = catName;
       modalTitle.textContent = catName;
       modalOptions.innerHTML = '';
-      
-      const subs = subCategories[catName];
-      const currentSelected = selectedSubs[catName] || new Set();
+      document.getElementById('wbFormContainer').style.display = 'none';
+      document.getElementById('wbItemsList').innerHTML = '';
 
-      subs.forEach(sub => {
+      if (!selectedSubs[catName]) selectedSubs[catName] = new Set();
+      const currentSelected = selectedSubs[catName];
+
+      subCategories[catName].forEach(sub => {
         const btn = document.createElement('div');
         btn.className = 'sub-item' + (currentSelected.has(sub) ? ' selected' : '');
         btn.textContent = sub;
         btn.onclick = () => {
-          if (selectedSubs[catName].has(sub)) {
-            selectedSubs[catName].delete(sub);
+          if (currentSelected.has(sub)) {
+            currentSelected.delete(sub);
             btn.classList.remove('selected');
           } else {
-            selectedSubs[catName].add(sub);
+            currentSelected.add(sub);
             btn.classList.add('selected');
           }
           tg.HapticFeedback.selectionChanged();
@@ -250,19 +312,38 @@
         modalOptions.appendChild(btn);
       });
 
-      if (!selectedSubs[catName]) selectedSubs[catName] = new Set();
+      // Кнопка WB/OZON
+      const wbBtn = document.createElement('div');
+      wbBtn.className = 'sub-item';
+      wbBtn.id = 'wbSpecialBtn';
+      wbBtn.textContent = '🛒 WB / OZON';
+      wbBtn.style.borderColor = '#ff6b9d';
+      wbBtn.onclick = () => {
+        document.getElementById('wbFormContainer').style.display = 'block';
+        document.getElementById('wbArticle').focus();
+        tg.HapticFeedback.impactOccurred('light');
+      };
+      
+      const hasWbItems = Array.from(currentSelected).some(item => item.startsWith('WB:') || item.startsWith('OZON:'));
+      if (hasWbItems) wbBtn.classList.add('selected');
+
+      modalOptions.appendChild(wbBtn);
+      renderWbItems(catName);
+
       modal.classList.add('show');
     }
 
-    // Закрытие модального окна
     function closeModal() {
       modal.classList.remove('show');
-      updateCatBadge(currentCategory);
+      document.getElementById('wbFormContainer').style.display = 'none';
+      if (currentCategory) {
+        updateCatBadge(currentCategory);
+      }
     }
 
-    // Обновление счетчика на главной кнопке
     function updateCatBadge(catName) {
       const catDiv = document.querySelector(`.cat[data-cat="${catName}"]`);
+      if (!catDiv) return;
       const badge = catDiv.querySelector('.cat-badge');
       const count = selectedSubs[catName] ? selectedSubs[catName].size : 0;
       
@@ -273,6 +354,61 @@
         catDiv.classList.remove('selected', 'has-subs');
       }
     }
+
+    function renderWbItems(catName) {
+      const list = document.getElementById('wbItemsList');
+      list.innerHTML = '';
+      const currentSelected = selectedSubs[catName];
+      if (!currentSelected) return;
+      
+      let hasWbItems = false;
+      
+      Array.from(currentSelected).forEach(item => {
+        if (item.startsWith('WB:') || item.startsWith('OZON:')) {
+          hasWbItems = true;
+          const chip = document.createElement('div');
+          chip.className = 'sub-item selected';
+          chip.style.display = 'inline-flex';
+          chip.style.alignItems = 'center';
+          chip.style.gap = '6px';
+          chip.innerHTML = `${item} <span style="cursor:pointer; font-weight:bold; opacity:0.7;">✕</span>`;
+          chip.querySelector('span').onclick = (e) => {
+            e.stopPropagation();
+            currentSelected.delete(item);
+            renderWbItems(catName);
+          };
+          list.appendChild(chip);
+        }
+      });
+
+      const wbBtn = document.getElementById('wbSpecialBtn');
+      if (wbBtn) {
+        if (hasWbItems) {
+          wbBtn.classList.add('selected');
+        } else {
+          wbBtn.classList.remove('selected');
+        }
+      }
+    }
+
+    document.getElementById('wbAddBtn').addEventListener('click', () => {
+      const marketplace = document.getElementById('wbMarketplace').value;
+      const article = document.getElementById('wbArticle').value.trim();
+      if (!article) {
+        tg.showAlert('Введите артикул товара');
+        return;
+      }
+      if (!currentCategory) return;
+      if (!selectedSubs[currentCategory]) selectedSubs[currentCategory] = new Set();
+      const item = `${marketplace}: ${article}`;
+      selectedSubs[currentCategory].add(item);
+      
+      document.getElementById('wbFormContainer').style.display = 'none';
+      document.getElementById('wbArticle').value = '';
+      
+      renderWbItems(currentCategory);
+      tg.HapticFeedback.notificationOccurred('success');
+    });
 
     document.getElementById('modalClose').onclick = closeModal;
     document.getElementById('modalDone').onclick = closeModal;
@@ -295,11 +431,14 @@
       });
       wishes.value = '';
       nameInput.value = '';
+      selectedPhoto = null;
+      photoInput.value = '';
+      photoPreview.style.display = 'none';
+      photoLabel.style.display = 'block';
       tg.HapticFeedback.impactOccurred('medium');
       showToast('Очищено');
     });
 
-    // Отправка
     document.getElementById('sendBtn').addEventListener('click', async () => {
       const text = wishes.value.trim();
       const name = nameInput.value.trim();
@@ -307,7 +446,6 @@
       let categoriesText = "";
       let hasSelections = false;
 
-      // Собираем текст из выбранных подкатегорий
       for (const [cat, subs] of Object.entries(selectedSubs)) {
         if (subs.size > 0) {
           hasSelections = true;
@@ -315,8 +453,8 @@
         }
       }
 
-      if (!hasSelections && !text) {
-        showToast('Выбери хотя бы категорию или напиши пожелание');
+      if (!hasSelections && !text && !selectedPhoto) {
+        showToast('Выбери категорию, напиши пожелание или добавь фото');
         tg.HapticFeedback.notificationOccurred('error');
         return;
       }
@@ -334,10 +472,16 @@
       btn.disabled = true;
 
       try {
+        const formData = new FormData();
+        formData.append('chat_id', CHAT_ID);
+        formData.append('text', message);
+        if (selectedPhoto) {
+          formData.append('photo', selectedPhoto);
+        }
+
         const response = await fetch(WORKER_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: CHAT_ID, text: message })
+          body: formData
         });
 
         if (response.ok) {
