@@ -93,10 +93,10 @@
     }
     .name-input:focus { border-color: var(--accent); }
 
-    /* Модальное окно */
+    /* Модальные окна */
     .modal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.7); z-index: 1000; align-items: flex-end; justify-content: center;
+      background: rgba(0,0,0,0.8); z-index: 1000; align-items: flex-end; justify-content: center;
     }
     .modal.show { display: flex; }
     .modal-content {
@@ -117,6 +117,10 @@
     .sub-item.selected { background: var(--accent); color: white; border-color: var(--accent); }
     
     .modal-footer { margin-top: 10px; padding-top: 15px; }
+
+    /* Окно профиля */
+    #profileModal { align-items: center; justify-content: center; }
+    #profileModal .modal-content { border-radius: 24px; max-width: 400px; margin: 20px; }
   </style>
 </head>
 <body>
@@ -124,9 +128,6 @@
     <h1>💝 Мои желания</h1>
     <p>Выбери категории и напиши, что тебе хочется</p>
   </div>
-
-  <div class="section-title">Как тебя зовут? (необязательно)</div>
-  <input type="text" class="name-input" id="name" placeholder="Твоё имя..." maxlength="40" />
 
   <div class="section-title">Категории (нажми, чтобы уточнить)</div>
   <div class="categories" id="categories"></div>
@@ -164,7 +165,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- МОДАЛЬНОЕ ОКНО -->
+  <!-- МОДАЛЬНОЕ ОКНО ПОДКАТЕГОРИЙ -->
   <div class="modal" id="subModal">
     <div class="modal-content">
       <div class="modal-header">
@@ -173,7 +174,6 @@
       </div>
       <div class="sub-grid" id="modalOptions"></div>
       
-      <!-- Форма WB/OZON -->
       <div id="wbFormContainer" style="display:none; margin-top: 15px; padding: 15px; background: #1a1a1a; border-radius: 12px;">
         <div style="font-size: 0.9rem; margin-bottom: 8px; color: var(--hint);">Выберите маркетплейс и введите артикул:</div>
         <select id="wbMarketplace" style="width: 100%; padding: 10px; border-radius: 8px; background: #2c2c2e; color: white; border: 1px solid #444; margin-bottom: 8px;">
@@ -184,12 +184,26 @@
         <button id="wbAddBtn" class="btn btn-primary" style="width: 100%; padding: 10px; font-size: 0.95rem;">Добавить</button>
       </div>
 
-      <!-- Список добавленных артикулов -->
       <div id="wbItemsList" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;"></div>
 
       <div class="modal-footer">
         <button class="btn btn-primary" id="modalDone" style="width: 100%;">Готово</button>
       </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО АНКЕТЫ (ПРОФИЛЯ) -->
+  <div class="modal" id="profileModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Давай познакомимся! 👋</div>
+      </div>
+      <p style="color: var(--hint); font-size: 0.9rem; margin-bottom: 16px;">Эти данные сохранятся, чтобы тебе не пришлось вводить их каждый раз.</p>
+      
+      <input type="text" id="profName" class="name-input" placeholder="Твоё имя" maxlength="40">
+      <input type="text" id="profDob" class="name-input" placeholder="Дата рождения (ДД.ММ.ГГГГ)" maxlength="10">
+      
+      <button class="btn btn-primary" id="saveProfileBtn" style="margin-top: 10px;">Сохранить</button>
     </div>
   </div>
 
@@ -228,18 +242,46 @@
     let selectedSubs = {};
     let currentCategory = null;
     let selectedPhoto = null;
+    let userProfile = null;
 
     const categoriesContainer = document.getElementById('categories');
     const modal = document.getElementById('subModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalOptions = document.getElementById('modalOptions');
     const wishes = document.getElementById('wishes');
-    const nameInput = document.getElementById('name');
     const toast = document.getElementById('toast');
     const photoInput = document.getElementById('photoInput');
     const photoPreview = document.getElementById('photoPreview');
     const previewImg = document.getElementById('previewImg');
     const photoLabel = document.getElementById('photoLabel');
+
+    // ПРОВЕРКА ПРОФИЛЯ ПРИ ЗАПУСКЕ
+    function initProfile() {
+      const saved = localStorage.getItem('wishlist_profile');
+      if (saved) {
+        userProfile = JSON.parse(saved);
+      } else {
+        // Если профиля нет, показываем анкету
+        document.getElementById('profileModal').classList.add('show');
+      }
+    }
+
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      const name = document.getElementById('profName').value.trim();
+      const dob = document.getElementById('profDob').value.trim();
+      
+      if (!name || !dob) {
+        tg.showAlert('Пожалуйста, заполни имя и дату рождения');
+        return;
+      }
+      
+      userProfile = { name, dob };
+      localStorage.setItem('wishlist_profile', JSON.stringify(userProfile));
+      document.getElementById('profileModal').classList.remove('show');
+      tg.HapticFeedback.notificationOccurred('success');
+    });
+
+    initProfile(); // Запускаем проверку
 
     // Генерация кнопок категорий
     Object.keys(subCategories).forEach(catName => {
@@ -312,7 +354,6 @@
         modalOptions.appendChild(btn);
       });
 
-      // Кнопка WB/OZON
       const wbBtn = document.createElement('div');
       wbBtn.className = 'sub-item';
       wbBtn.id = 'wbSpecialBtn';
@@ -383,22 +424,17 @@
 
       const wbBtn = document.getElementById('wbSpecialBtn');
       if (wbBtn) {
-        if (hasWbItems) {
-          wbBtn.classList.add('selected');
-        } else {
-          wbBtn.classList.remove('selected');
-        }
+        if (hasWbItems) wbBtn.classList.add('selected');
+        else wbBtn.classList.remove('selected');
       }
     }
 
     document.getElementById('wbAddBtn').addEventListener('click', () => {
       const marketplace = document.getElementById('wbMarketplace').value;
       const article = document.getElementById('wbArticle').value.trim();
-      if (!article) {
-        tg.showAlert('Введите артикул товара');
-        return;
-      }
+      if (!article) return tg.showAlert('Введите артикул товара');
       if (!currentCategory) return;
+      
       if (!selectedSubs[currentCategory]) selectedSubs[currentCategory] = new Set();
       const item = `${marketplace}: ${article}`;
       selectedSubs[currentCategory].add(item);
@@ -430,7 +466,6 @@
         c.querySelector('.cat-badge').textContent = '0';
       });
       wishes.value = '';
-      nameInput.value = '';
       selectedPhoto = null;
       photoInput.value = '';
       photoPreview.style.display = 'none';
@@ -439,9 +474,9 @@
       showToast('Очищено');
     });
 
+    // ОТПРАВКА
     document.getElementById('sendBtn').addEventListener('click', async () => {
       const text = wishes.value.trim();
-      const name = nameInput.value.trim();
       
       let categoriesText = "";
       let hasSelections = false;
@@ -462,8 +497,25 @@
       const WORKER_URL = "https://telegram-proxy.hasenevicvlad.workers.dev"; 
       const CHAT_ID = "1372057809"; 
 
+      // Формируем ссылку на Telegram пользователя
+      const tgUser = tg.initDataUnsafe?.user;
+      let tgLinkText = "Скрыт";
+      let tgLinkUrl = "";
+      
+      if (tgUser) {
+        if (tgUser.username) {
+          tgLinkText = `@${tgUser.username}`;
+          tgLinkUrl = `https://t.me/${tgUser.username}`;
+        } else {
+          tgLinkText = "Написать в TG";
+          tgLinkUrl = `tg://user?id=${tgUser.id}`;
+        }
+      }
+
+      // Собираем итоговое сообщение
       const message = `🎁 *Новые пожелания!*\n\n` +
-                      `👤 *От:* ${name || 'Аноним'}\n\n` +
+                      `👤 *Анкета:* ${userProfile?.name || 'Не указано'} (${userProfile?.dob || 'Не указано'})\n` +
+                      `🔗 *Связь:* [${tgLinkText}](${tgLinkUrl})\n\n` +
                       (categoriesText ? `📂 *Категории:*\n${categoriesText}\n` : '') +
                       `✍️ *Пожелания:*\n${text || '—'}`;
 
