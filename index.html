@@ -51,16 +51,11 @@
       position: relative;
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
-    .cat:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
-      border-color: #444;
-    }
+    .cat:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.4); border-color: #444; }
     .cat:active { transform: scale(0.93) translateY(0); }
     
     .cat.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
     .cat.selected:hover { box-shadow: 0 6px 16px rgba(255, 107, 157, 0.2); }
-    
     .cat span { display: block; font-size: 1.4rem; margin-bottom: 4px; }
     
     .cat-badge {
@@ -98,7 +93,7 @@
     .photo-label:hover { border-color: var(--accent); color: var(--text); background: #2c2c2e; }
     .photo-label:active { transform: scale(0.98); }
 
-    /* Чипсы (быстрые подсказки) */
+    /* Чипсы */
     .examples { margin-top: 16px; background: var(--secondary); border-radius: 14px; padding: 12px 14px; }
     .examples-title { font-size: 0.8rem; font-weight: 600; color: var(--hint); margin-bottom: 8px; }
     .chip {
@@ -176,24 +171,16 @@
 
     .modal-footer { margin-top: 10px; padding-top: 15px; }
 
-    /* 👇 ИСПРАВЛЕННЫЙ БЛОК ПРОФИЛЕЙ 👇 */
     .profile-list { 
       display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; max-height: 40vh; 
-      overflow-y: auto; 
-      overflow-x: hidden; /* Запрещает горизонтальную прокрутку */
-      padding: 4px; /* Дает место для теней и анимаций, чтобы они не обрезались */
+      overflow-y: auto; overflow-x: hidden; padding: 4px; 
     }
     .profile-item {
       display: flex; justify-content: space-between; align-items: center;
       background: #1c1c1e; padding: 12px 15px; border-radius: 12px; border: 1px solid #333; cursor: pointer;
       transition: all 0.2s ease;
     }
-    /* Вместо сдвига вправо (translateX), делаем легкое увеличение (scale) и меняем фон */
-    .profile-item:hover { 
-      border-color: #555; 
-      background: #252525;
-      transform: scale(1.02); 
-    }
+    .profile-item:hover { border-color: #555; background: #252525; transform: scale(1.02); }
     .profile-item.active { border-color: var(--accent); background: var(--accent-soft); }
     .profile-info { flex: 1; }
     .profile-name { font-weight: 600; font-size: 1rem; }
@@ -303,7 +290,6 @@
   </div>
 
   <script>
-    // ... (весь JS код остался без изменений, он идентичен предыдущему сообщению) ...
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
@@ -351,6 +337,7 @@
     const previewImg = document.getElementById('previewImg');
     const photoLabel = document.getElementById('photoLabel');
 
+    // --- ЛОГИКА ПРОФИЛЕЙ ---
     function loadProfiles() {
       const saved = localStorage.getItem('wishlist_profiles');
       if (saved) profilesData = JSON.parse(saved);
@@ -475,6 +462,7 @@
       tg.HapticFeedback.notificationOccurred('success');
     }
 
+    // --- ОСТАЛЬНАЯ ЛОГИКА ---
     loadProfiles();
 
     Object.keys(subCategories).forEach(catName => {
@@ -720,17 +708,23 @@
         formData.append('text', message);
         if (selectedPhoto) formData.append('photo', selectedPhoto);
 
-        const response = await fetch(WORKER_URL, { method: 'POST', body: formData });
+        // ОТПРАВЛЯЕМ С ПОДПИСЬЮ TELEGRAM (БЕЗОПАСНО)
+        const response = await fetch(WORKER_URL, { 
+          method: 'POST', 
+          headers: { 'X-Init-Data': tg.initData },
+          body: formData 
+        });
 
         if (response.ok) {
           tg.HapticFeedback.notificationOccurred('success');
           tg.showAlert('✅ Пожелания успешно отправлены!');
           setTimeout(() => tg.close(), 1500);
         } else {
-          throw new Error('Ошибка сервера');
+          const err = await response.json();
+          throw new Error(err.error || 'Ошибка сервера');
         }
       } catch (error) {
-        tg.showAlert('❌ Ошибка отправки. Проверьте интернет.');
+        tg.showAlert('❌ Ошибка отправки: ' + error.message);
         btn.textContent = 'Отправить 💌';
         btn.disabled = false;
       }
